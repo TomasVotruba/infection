@@ -150,4 +150,24 @@ final class MetricsCalculatorTest extends TestCase
 
         $this->assertSame($firstCalculator, $secondCalculator, 'Calculator should be memoized between calls');
     }
+
+    public function test_calculator_is_kept_when_collecting_no_results(): void
+    {
+        $metricsCalculator = new MetricsCalculator(2);
+
+        $this->addMutantExecutionResult(
+            $metricsCalculator,
+            DetectionStatus::KILLED_BY_TESTS,
+            1,
+        );
+
+        $metricsCalculator->getMutationScoreIndicator();
+
+        $calculatorProperty = new ReflectionProperty($metricsCalculator, 'calculator');
+        $calculator = $calculatorProperty->getValue($metricsCalculator);
+
+        $metricsCalculator->collect();
+
+        $this->assertSame($calculator, $calculatorProperty->getValue($metricsCalculator));
+    }
 }
